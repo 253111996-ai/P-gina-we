@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Preposition Adventure</title>
+<style>
+:root{--ink:#183153;--blue:#3678e5;--purple:#7656d6;--mint:#dff8ee;--paper:#f5f7ff;--gold:#ffcc55}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(135deg,#eaf3ff,#f8efff);color:var(--ink);min-height:100vh}
+header{padding:22px 16px;text-align:center;background:linear-gradient(110deg,#3678e5,#7656d6);color:white}
+header h1{margin:0;font-size:clamp(1.8rem,5vw,2.7rem)}header p{margin:6px 0 0;opacity:.95}
+main{max-width:850px;margin:24px auto;padding:0 14px 36px}
+.panel{background:white;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 12px 35px #233d6917}
+.hidden{display:none!important}.center{text-align:center}
+h2{margin-top:0}.muted{color:#66758c}.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center}
+button{border:0;border-radius:13px;padding:12px 18px;font-weight:750;font-size:1rem;cursor:pointer;background:var(--blue);color:white;transition:.15s}
+button:hover{filter:brightness(.94);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:#e9efff;color:#294d91}button.purple{background:var(--purple)}button.gold{background:var(--gold);color:#563d00}
+.stats{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{background:#eef3ff;border-radius:99px;padding:8px 13px;font-weight:700}
+.progress{height:10px;background:#e8edf6;border-radius:20px;overflow:hidden;margin:10px 0 20px}.bar{height:100%;width:0;background:linear-gradient(90deg,#31c48d,#3678e5);transition:width .25s}
+.scene{background:linear-gradient(145deg,#dff4ff,#f0eaff);border-radius:18px;min-height:170px;display:grid;place-items:center;margin:16px 0;padding:16px}
+.emoji{font-size:4.4rem;line-height:1.2}.scene small{display:block;text-align:center;font-weight:700;color:#425b83;margin-top:8px}
+.question{font-size:clamp(1.2rem,3.5vw,1.65rem);font-weight:800;text-align:center;margin:15px 0}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.answer{background:#f1f5ff;color:#244477;border:2px solid transparent}.answer.selected{border-color:var(--blue);background:#e6efff}
+.answer.correct{background:#dff8ee;border-color:#25a56e;color:#116644}.answer.wrong{background:#ffe8e8;border-color:#df6262;color:#8c2929}
+.feedback{min-height:28px;text-align:center;font-weight:800;margin:14px 0}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:16px}
+.word{background:#f3f6ff;padding:12px;border-radius:12px;text-align:center}.word b{display:block;color:#315fbd}
+footer{text-align:center;color:#68758b;font-size:.9rem;padding:12px}
+@media(max-width:480px){.answers{grid-template-columns:1fr}.emoji{font-size:3.5rem}}
+</style>
+</head>
+<body>
+<header><h1>🧭 Preposition Adventure</h1><p>Learn English movement prepositions by playing!</p></header>
+<main>
+<section id="home" class="panel center">
+  <div style="font-size:3.5rem">🚀🌍</div>
+  <h2>Ready for an adventure?</h2>
+  <p class="muted">Choose the correct preposition and help your character complete the journey.</p>
+  <div class="row" style="margin:22px 0">
+    <button onclick="startGame('Beginner')">Beginner · Level 1</button>
+    <button class="purple" onclick="startGame('Intermediate')">Intermediate · Level 2</button>
+    <button class="gold" onclick="startGame('Challenge')">Challenge · Level 3</button>
+  </div>
+  <button class="secondary" onclick="showLearn()">📚 Learn the prepositions</button>
+  <p class="muted" style="margin-top:22px">10 points for every correct answer.</p>
+</section>
+
+<section id="learn" class="panel hidden">
+  <h2>📚 Movement prepositions</h2>
+  <p class="muted">Study these words before you play.</p>
+  <div class="word-grid">
+    <div class="word"><b>Across</b>cruzando</div><div class="word"><b>Through</b>a través de</div>
+    <div class="word"><b>Into</b>hacia dentro</div><div class="word"><b>Out of</b>hacia fuera</div>
+    <div class="word"><b>Over</b>por encima de</div><div class="word"><b>Under</b>por debajo de</div>
+    <div class="word"><b>Around</b>alrededor de</div><div class="word"><b>Along</b>a lo largo de</div>
+    <div class="word"><b>Past</b>pasando junto a</div><div class="word"><b>Up</b>hacia arriba</div>
+    <div class="word"><b>Down</b>hacia abajo</div>
+  </div>
+  <div class="center" style="margin-top:22px"><button onclick="showHome()">Back to menu</button></div>
+</section>
+
+<section id="game" class="panel hidden">
+  <div class="stats"><span id="level" class="pill">Level 1</span><span id="counter" class="pill">Question 1/5</span><span id="score" class="pill">⭐ Score: 0</span></div>
+  <div class="progress"><div id="bar" class="bar"></div></div>
+  <div class="scene"><div><div id="picture" class="emoji">🐇 🪵</div><small id="sceneText">The rabbit jumps over the log.</small></div></div>
+  <div id="question" class="question">The rabbit jumps _____ the log.</div>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" class="feedback" aria-live="polite"></div>
+  <div class="row"><button id="check" onclick="checkAnswer()" disabled>Check answer</button><button id="next" class="purple hidden" onclick="nextQuestion()">Next question →</button></div>
+  <div class="center" style="margin-top:16px"><button class="secondary" onclick="showHome()">Exit game</button></div>
+</section>
+
+<section id="result" class="panel center hidden">
+  <div style="font-size:4rem">🏆</div><h2>Adventure completed!</h2>
+  <p id="finalScore" class="question"></p><p id="finalMessage" class="muted"></p>
+  <div class="row"><button onclick="startGame(currentLevel)">Play again</button><button class="secondary" onclick="showHome()">Main menu</button></div>
+</section>
+</main>
+<footer>Preposition Adventure · English learning game</footer>
+<script>
+const sets={
+ Beginner:[
+  {q:"The rabbit jumps _____ the log.",a:"Over",opts:["Under","Over","Into","Across"],pic:"🐇 🪵",scene:"A rabbit jumps above a log.",why:"Over means moving above something."},
+  {q:"The cat walks _____ the table.",a:"Under",opts:["Over","Around","Under","Up"],pic:"🐈 🪑",scene:"A cat moves below a table.",why:"Under means below something."},
+  {q:"The boy walks _____ the tunnel.",a:"Through",opts:["Through","Past","Down","Over"],pic:"🧒 🕳️",scene:"A boy goes inside and exits a tunnel.",why:"Through means entering one side and exiting the other."},
+  {q:"The girl runs _____ the park.",a:"Around",opts:["Into","Around","Under","Out of"],pic:"🏃‍♀️ 🌳",scene:"A girl runs around a park.",why:"Around means moving in a circular path or surrounding something."},
+  {q:"The boy goes _____ the stairs.",a:"Up",opts:["Down","Across","Up","Past"],pic:"🧒 🪜",scene:"A boy climbs the stairs.",why:"Up means moving to a higher place."}
+ ],
+ Intermediate:[
+  {q:"The swimmer moves _____ the river.",a:"Across",opts:["Across","Into","Under","Past"],pic:"🏊‍♂️ 🌊",scene:"A swimmer crosses a river.",why:"Across means from one side to the other."},
+  {q:"The dog jumps _____ the pool.",a:"Into",opts:["Out of","Along","Into","Over"],pic:"🐕 🏊",scene:"A dog jumps inside a pool.",why:"Into means moving from outside to inside."},
+  {q:"The bird flies _____ the house.",a:"Past",opts:["Under","Past","Down","Through"],pic:"🐦 🏠",scene:"A bird flies by a house.",why:"Past means moving beside and beyond something."},
+  {q:"We walk _____ the beach.",a:"Along",opts:["Along","Into","Over","Out of"],pic:"🚶 🏖️",scene:"People walk following the beach.",why:"Along means following the length or direction of something."},
+  {q:"The ball rolls _____ the hill.",a:"Down",opts:["Up","Around","Down","Across"],pic:"⚽ ⛰️",scene:"A ball rolls to a lower place.",why:"Down means moving to a lower place."}
+ ],
+ Challenge:[
+  {q:"The children run _____ the classroom when the lesson ends.",a:"Out of",opts:["Into","Out of","Across","Over"],pic:"🧒 🚪",scene:"Children leave a classroom.",why:"Out of means moving from inside to outside."},
+  {q:"The cyclist rides _____ the bridge.",a:"Across",opts:["Under","Across","Around","Into"],pic:"🚴 🌉",scene:"A cyclist crosses a bridge.",why:"Across means from one side to the other."},
+  {q:"The train goes _____ the mountain tunnel.",a:"Through",opts:["Past","Over","Through","Up"],pic:"🚆 ⛰️",scene:"A train travels inside a tunnel.",why:"Through describes movement inside and out the other side."},
+  {q:"The hiker walks _____ the mountain.",a:"Up",opts:["Down","Up","Out of","Around"],pic:"🥾 ⛰️",scene:"A hiker climbs a mountain.",why:"Up means toward a higher position."},
+  {q:"The runner goes _____ the tree, not under it.",a:"Around",opts:["Through","Around","Into","Down"],pic:"🏃 🌳",scene:"A runner goes around a tree.",why:"Around means moving on a path surrounding something."}
+ ]}
+};
+let currentLevel="Beginner",questions=[],index=0,score=0,selected=null,locked=false;
+const $=id=>document.getElementById(id);
+function hideAll(){["home","learn","game","result"].forEach(id=>$(id).classList.add("hidden"))}
+function showHome(){hideAll();$("home").classList.remove("hidden")}
+function showLearn(){hideAll();$("learn").classList.remove("hidden")}
+function startGame(level){currentLevel=level;questions=sets[level];index=0;score=0;hideAll();$("game").classList.remove("hidden");render()}
+function render(){
+ selected=null;locked=false;const q=questions[index];
+ $("level").textContent=currentLevel+" · "+(currentLevel==="Beginner"?"Level 1":currentLevel==="Intermediate"?"Level 2":"Level 3");
+ $("counter").textContent=`Question ${index+1}/${questions.length}`;$("score").textContent="⭐ Score: "+score;
+ $("bar").style.width=(index/questions.length*100)+"%";$("picture").textContent=q.pic;$("sceneText").textContent=q.scene;$("question").textContent=q.q;
+ $("feedback").textContent="";$("check").disabled=true;$("check").classList.remove("hidden");$("next").classList.add("hidden");
+ $("answers").innerHTML="";
+ q.opts.forEach(option=>{const b=document.createElement("button");b.className="answer";b.textContent=option;b.onclick=()=>choose(b,option);$("answers").appendChild(b)});
+}
+function choose(button,option){if(locked)return;selected=option;document.querySelectorAll(".answer").forEach(b=>b.classList.remove("selected"));button.classList.add("selected");$("check").disabled=false}
+function checkAnswer(){
+ if(!selected||locked)return;locked=true;const q=questions[index];const correct=selected===q.a;
+ document.querySelectorAll(".answer").forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add("correct");else if(b.textContent===selected)b.classList.add("wrong")});
+ if(correct){score+=10;$("feedback").textContent="✅ Correct! +10 points. "+q.why;$("feedback").style.color="#13835a"}else{$("feedback").textContent="❌ Not quite. Correct answer: "+q.a+". "+q.why;$("feedback").style.color="#b33b3b"}
+ $("score").textContent="⭐ Score: "+score;$("check").classList.add("hidden");$("next").textContent=index===questions.length-1?"See results →":"Next question →";$("next").classList.remove("hidden");
+}
+function nextQuestion(){index++;if(index<questions.length){render();return}hideAll();$("result").classList.remove("hidden");$("bar").style.width="100%";$("finalScore").textContent=`Your score: ${score} / ${questions.length*10}`;$("finalMessage").textContent=score===50?"Perfect score! Amazing work! 🌟":score>=30?"Great job! Keep practicing!":"Good effort! Review the prepositions and try again."}
+</script>
+</body>
+</html>
